@@ -60,6 +60,8 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define BUT3_Pin GPIO_PIN_13
 #define BUT3_GPIO_Port GPIOC
+#define BUT4_Pin GPIO_PIN_7
+#define BUT4_GPIO_Port GPIOC
 #define A2_Pin GPIO_PIN_10
 #define A2_GPIO_Port GPIOB
 #define BUT1_Pin GPIO_PIN_8
