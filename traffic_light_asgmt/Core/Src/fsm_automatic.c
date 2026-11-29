@@ -138,16 +138,32 @@ static void enter_auto_phase(SystemState_t next_state, Color_t c1, Color_t c2, u
     lcd_draw_auto_screen();
 }
 
-static void handle_auto_common_events(void) {
-    if (isButtonPressed(BTN_MODE)) {
-        clearTimer(TIMER_AUTO_PHASE);
-        clearTimer(TIMER_AUTO_1S);
-        button_clear_all();
-        g_mode = MODE_MANUAL;
-        status = MAN_INIT;
+void fsm_mode_run(void) {
+    if (!isButtonPressed(BTN_MODE)) {
         return;
     }
 
+    button_clear_all();
+
+    if (g_mode == MODE_NORMAL) {
+        /* Stop Auto timers and preserve current road colors (including Yellow) */
+        clearTimer(TIMER_AUTO_PHASE);
+        clearTimer(TIMER_AUTO_1S);
+        g_mode = MODE_MANUAL;
+        status = MAN_INIT;
+    } else if (g_mode == MODE_MANUAL) {
+        clearTimer(TIMER_MANUAL_SAFE);
+        g_mode = MODE_CONFIG;
+        status = TUNE_INIT;
+    } else {
+        /* Cancel Tuning: discard preview, keep existing g_time_cfg */
+        g_config_error = CONFIG_OK;
+        g_mode         = MODE_NORMAL;
+        status         = AUTO_INIT;
+    }
+}
+
+static void handle_auto_common_events(void) {
     if (isButtonPressed(BTN_SET)) {
         s_lcd_view = (s_lcd_view == LCD_VIEW_TRAFFIC) ? LCD_VIEW_DHT20 : LCD_VIEW_TRAFFIC;
         lcd_draw_auto_screen();

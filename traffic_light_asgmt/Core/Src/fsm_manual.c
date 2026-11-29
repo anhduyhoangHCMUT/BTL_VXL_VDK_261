@@ -46,13 +46,6 @@ static void enter_manual_state(SystemState_t next_state, Color_t c1, Color_t c2)
     lcd_draw_manual_screen("MODE: MANUAL    ");
 }
 
-static void exit_to_tuning(void) {
-    clearTimer(TIMER_MANUAL_SAFE);
-    button_clear_all();
-    g_mode = MODE_CONFIG;
-    status = TUNE_INIT;
-}
-
 void fsm_manual_run(void) {
     if (g_mode != MODE_MANUAL) {
         return;
@@ -75,9 +68,7 @@ void fsm_manual_run(void) {
         break;
 
     case MAN_GREEN1_RED2:
-        if (isButtonPressed(BTN_MODE)) {
-            exit_to_tuning();
-        } else if (isButtonPressed(BTN_INC)) {
+        if (isButtonPressed(BTN_INC)) {
             enter_manual_state(MAN_YELLOW1_RED2, YELLOW, RED);
         } else if (isButtonPressed(BTN_DEC)) {
             enter_manual_state(MAN_RED1_YELLOW2, RED, YELLOW);
@@ -85,9 +76,7 @@ void fsm_manual_run(void) {
         break;
 
     case MAN_YELLOW1_RED2:
-        if (isButtonPressed(BTN_MODE)) {
-            exit_to_tuning();
-        } else if (isButtonPressed(BTN_INC)) {
+        if (isButtonPressed(BTN_INC)) {
             enter_manual_state(MAN_RED1_GREEN2, RED, GREEN);
         } else if (isButtonPressed(BTN_DEC) || isButtonPressed(BTN_SET)) {
             enter_manual_state(MAN_GREEN1_RED2, GREEN, RED);
@@ -95,9 +84,7 @@ void fsm_manual_run(void) {
         break;
 
     case MAN_RED1_GREEN2:
-        if (isButtonPressed(BTN_MODE)) {
-            exit_to_tuning();
-        } else if (isButtonPressed(BTN_INC)) {
+        if (isButtonPressed(BTN_INC)) {
             enter_manual_state(MAN_RED1_YELLOW2, RED, YELLOW);
         } else if (isButtonPressed(BTN_DEC)) {
             enter_manual_state(MAN_YELLOW1_RED2, YELLOW, RED);
@@ -114,9 +101,7 @@ void fsm_manual_run(void) {
         break;
 
     case MAN_RED1_YELLOW2:
-        if (isButtonPressed(BTN_MODE)) {
-            exit_to_tuning();
-        } else if (isButtonPressed(BTN_INC) || isButtonPressed(BTN_SET)) {
+        if (isButtonPressed(BTN_INC) || isButtonPressed(BTN_SET)) {
             enter_manual_state(MAN_GREEN1_RED2, GREEN, RED);
         } else if (isButtonPressed(BTN_DEC)) {
             enter_manual_state(MAN_RED1_GREEN2, RED, GREEN);
@@ -124,9 +109,7 @@ void fsm_manual_run(void) {
         break;
 
     case MAN_SAFE_TRANSITION:
-        if (isButtonPressed(BTN_MODE)) {
-            exit_to_tuning();
-        } else if (timer_flag[TIMER_MANUAL_SAFE]) {
+        if (timer_flag[TIMER_MANUAL_SAFE]) {
             enter_manual_state(MAN_GREEN1_RED2, GREEN, RED);
         }
         break;

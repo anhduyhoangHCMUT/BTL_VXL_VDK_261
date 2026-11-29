@@ -74,20 +74,23 @@ static void lcd_draw_tuning_screen(void) {
 }
 
 static uint8_t adjust_value(uint8_t *v) {
-    uint8_t changed = 0U;
+    uint8_t old = *v;
 
-    if (isButtonPressed(BTN_INC) || isButtonHold(BTN_INC)) {
+    if (isButtonLongPressed(BTN_INC)) {
+        *v = TIME_MIN_S;
+    } else if (isButtonPressed(BTN_INC) || isButtonHold(BTN_INC)) {
         *v = (*v >= TIME_MAX_S) ? TIME_MIN_S : (uint8_t)(*v + 1U);
-        changed = 1U;
+    } else if (isButtonLongPressed(BTN_DEC)) {
+        *v = TIME_MIN_S;
     } else if (isButtonPressed(BTN_DEC) || isButtonHold(BTN_DEC)) {
         *v = (*v <= TIME_MIN_S) ? TIME_MAX_S : (uint8_t)(*v - 1U);
-        changed = 1U;
     }
 
-    return changed;
+    return (*v != old) ? 1U : 0U;
 }
 
-static void exit_to_auto(void) {
+static void save_and_exit_to_auto(void) {
+    g_time_cfg     = g_time_preview;
     s_blink_on     = 0U;
     g_config_error = CONFIG_OK;
     button_clear_all();
@@ -113,10 +116,6 @@ void fsm_tuning_run(void) {
         break;
 
     case TUNE_RED:
-        if (isButtonPressed(BTN_MODE)) {
-            exit_to_auto();
-            break;
-        }
         if (adjust_value(&g_time_preview.red)) {
             lcd_draw_tuning_screen();
         }
@@ -128,10 +127,6 @@ void fsm_tuning_run(void) {
         break;
 
     case TUNE_YELLOW:
-        if (isButtonPressed(BTN_MODE)) {
-            exit_to_auto();
-            break;
-        }
         if (adjust_value(&g_time_preview.yellow)) {
             lcd_draw_tuning_screen();
         }
@@ -143,18 +138,13 @@ void fsm_tuning_run(void) {
         break;
 
     case TUNE_GREEN:
-        if (isButtonPressed(BTN_MODE)) {
-            exit_to_auto();
-            break;
-        }
         if (adjust_value(&g_time_preview.green)) {
             lcd_draw_tuning_screen();
         }
         if (isButtonPressed(BTN_SET)) {
             validate_config_values();
             if (g_config_error == CONFIG_OK) {
-                g_time_cfg = g_time_preview;
-                exit_to_auto();
+                save_and_exit_to_auto();
             } else {
                 status = TUNE_ERROR;
                 lcd_draw_tuning_screen();
@@ -163,9 +153,7 @@ void fsm_tuning_run(void) {
         break;
 
     case TUNE_ERROR:
-        if (isButtonPressed(BTN_MODE)) {
-            exit_to_auto();
-        } else if (isButtonPressed(BTN_SET)) {
+        if (isButtonPressed(BTN_SET)) {
             g_time_preview = g_time_cfg;
             g_config_item  = CONFIG_ITEM_RED;
             g_config_error = CONFIG_OK;

@@ -110,10 +110,11 @@ int main(void) {
   /* Register periodic tasks (1 tick = 10 ms) */
   SCH_Add_Task(button_read_task,  0,   1);   /* 10 ms: button debounce & hold */
   SCH_Add_Task(timerRun,          0,   1);   /* 10 ms: software timers        */
-  SCH_Add_Task(fsm_automatic_run, 1,   5);   /* 50 ms: Automatic FSM          */
-  SCH_Add_Task(fsm_manual_run,    2,   5);   /* 50 ms: Manual FSM             */
-  SCH_Add_Task(fsm_tuning_run,    3,   5);   /* 50 ms: Tuning FSM             */
-  SCH_Add_Task(fsm_tuning_blink,  4,  50);   /* 500 ms: Config 2 Hz blink     */
+  SCH_Add_Task(fsm_mode_run,      1,   2);   /* 20 ms: Mode switch FSM        */
+  SCH_Add_Task(fsm_automatic_run, 2,   5);   /* 50 ms: Automatic FSM          */
+  SCH_Add_Task(fsm_manual_run,    3,   5);   /* 50 ms: Manual FSM             */
+  SCH_Add_Task(fsm_tuning_run,    4,   5);   /* 50 ms: Tuning FSM             */
+  SCH_Add_Task(fsm_tuning_blink,  5,  50);   /* 500 ms: Config 2 Hz blink     */
   SCH_Add_Task(dht20_read_task,  10, 100);   /* 1000 ms: DHT20 2-step read    */
   /* USER CODE END 2 */
 
