@@ -11,24 +11,6 @@
 #include "traffic_light.h"
 #include "main.h"
 
-/* Fallback pin aliases if .ioc still uses legacy labels (A1/B1/A2/B2) */
-#ifndef TL1_A_Pin
-#define TL1_A_GPIO_Port  A1_GPIO_Port
-#define TL1_A_Pin        A1_Pin
-#endif
-#ifndef TL1_B_Pin
-#define TL1_B_GPIO_Port  B1_GPIO_Port
-#define TL1_B_Pin        B1_Pin
-#endif
-#ifndef TL2_A_Pin
-#define TL2_A_GPIO_Port  A2_GPIO_Port
-#define TL2_A_Pin        A2_Pin
-#endif
-#ifndef TL2_B_Pin
-#define TL2_B_GPIO_Port  B2_GPIO_Port
-#define TL2_B_Pin        B2_Pin
-#endif
-
 static void write_signals(GPIO_TypeDef *port_a, uint16_t pin_a,
                           GPIO_TypeDef *port_b, uint16_t pin_b,
                           Color_t color) {

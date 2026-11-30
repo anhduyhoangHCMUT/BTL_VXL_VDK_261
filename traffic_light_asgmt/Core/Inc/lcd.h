@@ -1,18 +1,17 @@
 /*
  * lcd.h
  *
- * I2C 16x2 LCD driver (PCF8574 4-bit mode, Step 5).
+ * I2C 16x2 LCD driver (PCF8574 4-bit mode).
+ * Intentionally does NOT include HAL headers so fsm_*.c stays
+ * hardware-independent.
  */
 
 #ifndef INC_LCD_H_
 #define INC_LCD_H_
 
-#include "stm32f1xx_hal.h"
 #include <stdint.h>
 
-extern I2C_HandleTypeDef hi2c1;
-
-#define SLAVE_ADDRESS_LCD (0x27 << 1)
+#define SLAVE_ADDRESS_LCD (0x27U << 1)
 
 void lcd_init(void);
 void lcd_send_cmd(char cmd);

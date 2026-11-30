@@ -29,10 +29,10 @@ typedef struct {
 } ButtonPin_t;
 
 static const ButtonPin_t s_btn_pins[BUTTON_COUNT] = {
-    { BUT1_GPIO_Port, BUT1_Pin },
-    { BUT2_GPIO_Port, BUT2_Pin },
-    { BUT3_GPIO_Port, BUT3_Pin },
-    { BUT4_GPIO_Port, BUT4_Pin }
+    { BTN_1_GPIO_Port, BTN_1_Pin }, /* D7  (PA8) */
+    { BTN_2_GPIO_Port, BTN_2_Pin }, /* D8  (PA9) */
+    { BTN_3_GPIO_Port, BTN_3_Pin }, /* D9  (PC7) */
+    { BTN_4_GPIO_Port, BTN_4_Pin }  /* D10 (PB6) */
 };
 
 static ButtonState_t s_state[BUTTON_COUNT]             = { BTN_RELEASED };
@@ -81,7 +81,6 @@ void button_read_task(void) {
                     s_state[i]             = BTN_HOLD;
                     s_cnt_hold[i]          = 0U;
                     s_long_pressed_flag[i] = 1U;
-                    s_hold_flag[i]         = 1U;
                 }
             }
             break;

@@ -5,6 +5,12 @@
  */
 
 #include "lcd.h"
+#include "main.h"
+#include <stddef.h>
+
+extern I2C_HandleTypeDef hi2c1;
+
+#define LCD_I2C_TIMEOUT_MS 15U
 
 void lcd_send_cmd(char cmd) {
     char data_u = (cmd & 0xF0);
@@ -16,7 +22,7 @@ void lcd_send_cmd(char cmd) {
     data_t[2] = (uint8_t)(data_l | 0x0C); /* en=1, rs=0 */
     data_t[3] = (uint8_t)(data_l | 0x08); /* en=0, rs=0 */
 
-    HAL_I2C_Master_Transmit(&hi2c1, SLAVE_ADDRESS_LCD, data_t, 4, 100);
+    HAL_I2C_Master_Transmit(&hi2c1, SLAVE_ADDRESS_LCD, data_t, 4, LCD_I2C_TIMEOUT_MS);
 }
 
 void lcd_send_data(char data) {
@@ -29,7 +35,7 @@ void lcd_send_data(char data) {
     data_t[2] = (uint8_t)(data_l | 0x0D); /* en=1, rs=1 */
     data_t[3] = (uint8_t)(data_l | 0x09); /* en=0, rs=1 */
 
-    HAL_I2C_Master_Transmit(&hi2c1, SLAVE_ADDRESS_LCD, data_t, 4, 100);
+    HAL_I2C_Master_Transmit(&hi2c1, SLAVE_ADDRESS_LCD, data_t, 4, LCD_I2C_TIMEOUT_MS);
 }
 
 void lcd_init(void) {

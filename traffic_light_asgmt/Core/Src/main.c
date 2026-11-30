@@ -68,7 +68,15 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+/* One-shot task (Period = 0): runs once 1.5 s after startup to start FSMs */
+static void startup_complete_task(void) {
+  HAL_GPIO_WritePin(LED_PA5_GPIO_Port, LED_PA5_Pin, GPIO_PIN_SET);
+  SCH_Add_Task(fsm_mode_run,      0,  2); /* 20 ms: Mode switch FSM    */
+  SCH_Add_Task(fsm_automatic_run, 1,  5); /* 50 ms: Automatic FSM      */
+  SCH_Add_Task(fsm_manual_run,    2,  5); /* 50 ms: Manual FSM         */
+  SCH_Add_Task(fsm_tuning_run,    3,  5); /* 50 ms: Tuning FSM         */
+  SCH_Add_Task(fsm_tuning_blink,  4, 50); /* 500 ms: Config 2 Hz blink */
+}
 /* USER CODE END 0 */
 
 /**
@@ -107,15 +115,17 @@ int main(void) {
   lcd_init();
   dht20_init();
 
-  /* Register periodic tasks (1 tick = 10 ms) */
-  SCH_Add_Task(button_read_task,  0,   1);   /* 10 ms: button debounce & hold */
-  SCH_Add_Task(timerRun,          0,   1);   /* 10 ms: software timers        */
-  SCH_Add_Task(fsm_mode_run,      1,   2);   /* 20 ms: Mode switch FSM        */
-  SCH_Add_Task(fsm_automatic_run, 2,   5);   /* 50 ms: Automatic FSM          */
-  SCH_Add_Task(fsm_manual_run,    3,   5);   /* 50 ms: Manual FSM             */
-  SCH_Add_Task(fsm_tuning_run,    4,   5);   /* 50 ms: Tuning FSM             */
-  SCH_Add_Task(fsm_tuning_blink,  5,  50);   /* 500 ms: Config 2 Hz blink     */
-  SCH_Add_Task(dht20_read_task,  10, 100);   /* 1000 ms: DHT20 2-step read    */
+  /* Startup splash screen (replaced after 1.5 s by one-shot task) */
+  lcd_goto_XY(0, 0);
+  lcd_send_string("TRAFFIC LIGHT   ");
+  lcd_goto_XY(1, 0);
+  lcd_send_string("CO3009 - READY  ");
+
+  /* Register periodic & one-shot tasks (1 tick = 10 ms) */
+  SCH_Add_Task(button_read_task,       0,   1); /* 10 ms: 4-button debounce/hold */
+  SCH_Add_Task(timerRun,               0,   1); /* 10 ms: software timers        */
+  SCH_Add_Task(dht20_read_task,       10, 100); /* 1000 ms: DHT20 2-step read    */
+  SCH_Add_Task(startup_complete_task, 150,  0); /* One-shot (1.5 s): launch FSMs */
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -246,26 +256,52 @@ static void MX_GPIO_Init(void) {
   __HAL_RCC_GPIOA_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, A2_Pin | B1_Pin | B2_Pin | A1_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(LED_PA5_GPIO_Port, LED_PA5_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : BUT3_Pin BUT4_Pin */
-  GPIO_InitStruct.Pin = BUT3_Pin|BUT4_Pin;
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOB, TL2_B_Pin | TL1_A_Pin | TL2_A_Pin | TL1_B_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(LED_PC9_GPIO_Port, LED_PC9_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pins : BTN_USER_Pin BTN_3_Pin */
+  GPIO_InitStruct.Pin = BTN_USER_Pin | BTN_3_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : A2_Pin B1_Pin B2_Pin A1_Pin */
-  GPIO_InitStruct.Pin = A2_Pin | B1_Pin | B2_Pin | A1_Pin;
+  /*Configure GPIO pin : LED_PA5_Pin */
+  GPIO_InitStruct.Pin = LED_PA5_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(LED_PA5_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : TL2_B_Pin TL1_A_Pin TL2_A_Pin TL1_B_Pin */
+  GPIO_InitStruct.Pin = TL2_B_Pin | TL1_A_Pin | TL2_A_Pin | TL1_B_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : BUT1_Pin BUT2_Pin */
-  GPIO_InitStruct.Pin = BUT1_Pin | BUT2_Pin;
+  /*Configure GPIO pin : LED_PC9_Pin */
+  GPIO_InitStruct.Pin = LED_PC9_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(LED_PC9_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : BTN_1_Pin BTN_2_Pin */
+  GPIO_InitStruct.Pin = BTN_1_Pin | BTN_2_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : BTN_4_Pin */
+  GPIO_InitStruct.Pin = BTN_4_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(BTN_4_GPIO_Port, &GPIO_InitStruct);
 }
 
 /* USER CODE BEGIN 4 */
