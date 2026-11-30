@@ -248,11 +248,11 @@ static void MX_GPIO_Init(void) {
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOB, A2_Pin | B1_Pin | B2_Pin | A1_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pin : BUT3_Pin */
-  GPIO_InitStruct.Pin = BUT3_Pin;
+  /*Configure GPIO pins : BUT3_Pin BUT4_Pin */
+  GPIO_InitStruct.Pin = BUT3_Pin|BUT4_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(BUT3_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
   /*Configure GPIO pins : A2_Pin B1_Pin B2_Pin A1_Pin */
   GPIO_InitStruct.Pin = A2_Pin | B1_Pin | B2_Pin | A1_Pin;
