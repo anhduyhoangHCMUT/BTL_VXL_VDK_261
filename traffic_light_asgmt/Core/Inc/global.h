@@ -86,5 +86,6 @@ extern TimeTriple_t  g_time_preview;
 extern int16_t       g_temperature_x10;
 extern uint16_t      g_humidity_x10;
 extern uint8_t       g_dht20_valid;
+extern uint8_t       g_lcd_dirty;
 
 #endif /* INC_GLOBAL_H_ */

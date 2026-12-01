@@ -25,7 +25,7 @@ static void validate_config_values(void) {
     }
 }
 
-static void lcd_draw_tuning_screen(void) {
+void fsm_tuning_lcd_draw(void) {
     if (status == TUNE_ERROR) {
         lcd_goto_XY(0, 0);
         lcd_send_string("CONFIG ERR      ");
@@ -112,34 +112,34 @@ void fsm_tuning_run(void) {
         traffic_set(1U, OFF);
         traffic_set(2U, OFF);
         status = TUNE_RED;
-        lcd_draw_tuning_screen();
+        g_lcd_dirty = 1U;
         break;
 
     case TUNE_RED:
         if (adjust_value(&g_time_preview.red)) {
-            lcd_draw_tuning_screen();
+            g_lcd_dirty = 1U;
         }
         if (isButtonPressed(BTN_SET)) {
             g_config_item = CONFIG_ITEM_YELLOW;
             status        = TUNE_YELLOW;
-            lcd_draw_tuning_screen();
+            g_lcd_dirty = 1U;
         }
         break;
 
     case TUNE_YELLOW:
         if (adjust_value(&g_time_preview.yellow)) {
-            lcd_draw_tuning_screen();
+            g_lcd_dirty = 1U;
         }
         if (isButtonPressed(BTN_SET)) {
             g_config_item = CONFIG_ITEM_GREEN;
             status        = TUNE_GREEN;
-            lcd_draw_tuning_screen();
+            g_lcd_dirty = 1U;
         }
         break;
 
     case TUNE_GREEN:
         if (adjust_value(&g_time_preview.green)) {
-            lcd_draw_tuning_screen();
+            g_lcd_dirty = 1U;
         }
         if (isButtonPressed(BTN_SET)) {
             validate_config_values();
@@ -147,7 +147,7 @@ void fsm_tuning_run(void) {
                 save_and_exit_to_auto();
             } else {
                 status = TUNE_ERROR;
-                lcd_draw_tuning_screen();
+                g_lcd_dirty = 1U;
             }
         }
         break;
@@ -158,7 +158,7 @@ void fsm_tuning_run(void) {
             g_config_item  = CONFIG_ITEM_RED;
             g_config_error = CONFIG_OK;
             status         = TUNE_RED;
-            lcd_draw_tuning_screen();
+            g_lcd_dirty = 1U;
         }
         break;
 

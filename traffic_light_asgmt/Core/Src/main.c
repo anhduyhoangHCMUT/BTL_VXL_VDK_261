@@ -68,14 +68,34 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+static void fsm_run(void) {
+  fsm_mode_run();
+  fsm_automatic_run();
+  fsm_manual_run();
+  fsm_tuning_run();
+}
+
+static void lcd_update(void) {
+  if (!g_lcd_dirty) {
+    return;
+  }
+  g_lcd_dirty = 0U;
+
+  if (g_mode == MODE_NORMAL) {
+    fsm_automatic_lcd_draw();
+  } else if (g_mode == MODE_MANUAL) {
+    fsm_manual_lcd_draw();
+  } else {
+    fsm_tuning_lcd_draw();
+  }
+}
+
 /* One-shot task (Period = 0): runs once 1.5 s after startup to start FSMs */
 static void startup_complete_task(void) {
   HAL_GPIO_WritePin(LED_PA5_GPIO_Port, LED_PA5_Pin, GPIO_PIN_SET);
-  SCH_Add_Task(fsm_mode_run,      0,  2); /* 20 ms: Mode switch FSM    */
-  SCH_Add_Task(fsm_automatic_run, 1,  5); /* 50 ms: Automatic FSM      */
-  SCH_Add_Task(fsm_manual_run,    2,  5); /* 50 ms: Manual FSM         */
-  SCH_Add_Task(fsm_tuning_run,    3,  5); /* 50 ms: Tuning FSM         */
-  SCH_Add_Task(fsm_tuning_blink,  4, 50); /* 500 ms: Config 2 Hz blink */
+  SCH_Add_Task(fsm_run,          0,  5); /* 50 ms: Mode + Auto/Manual/Tuning FSM */
+  SCH_Add_Task(lcd_update,       2, 10); /* 100 ms: Refresh LCD on dirty flag    */
+  SCH_Add_Task(fsm_tuning_blink, 4, 50); /* 500 ms: Config 1 Hz blink            */
 }
 /* USER CODE END 0 */
 
@@ -122,9 +142,9 @@ int main(void) {
   lcd_send_string("CO3009 - READY  ");
 
   /* Register periodic & one-shot tasks (1 tick = 10 ms) */
-  SCH_Add_Task(button_read_task,       0,   1); /* 10 ms: 4-button debounce/hold */
+  SCH_Add_Task(button_reading,         0,   1); /* 10 ms: 4-button debounce/hold */
   SCH_Add_Task(timerRun,               0,   1); /* 10 ms: software timers        */
-  SCH_Add_Task(dht20_read_task,       10, 100); /* 1000 ms: DHT20 2-step read    */
+  SCH_Add_Task(dht20_read,            10, 100); /* 1000 ms: DHT20 2-step read    */
   SCH_Add_Task(startup_complete_task, 150,  0); /* One-shot (1.5 s): launch FSMs */
   /* USER CODE END 2 */
 

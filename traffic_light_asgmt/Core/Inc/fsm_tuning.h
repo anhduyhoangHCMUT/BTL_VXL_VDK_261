@@ -9,5 +9,6 @@
 
 void fsm_tuning_run(void);
 void fsm_tuning_blink(void);
+void fsm_tuning_lcd_draw(void);
 
 #endif /* INC_FSM_TUNING_H_ */

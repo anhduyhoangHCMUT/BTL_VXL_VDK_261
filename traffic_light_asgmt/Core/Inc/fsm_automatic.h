@@ -9,5 +9,6 @@
 
 void fsm_mode_run(void);
 void fsm_automatic_run(void);
+void fsm_automatic_lcd_draw(void);
 
 #endif /* INC_FSM_AUTOMATIC_H_ */

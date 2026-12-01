@@ -23,9 +23,11 @@ static const char *color_to_str3(Color_t c) {
     }
 }
 
-static void lcd_draw_manual_screen(const char *tag) {
+static const char *s_manual_header = "MODE: MANUAL    ";
+
+void fsm_manual_lcd_draw(void) {
     lcd_goto_XY(0, 0);
-    lcd_send_string(tag);
+    lcd_send_string(s_manual_header);
 
     lcd_goto_XY(1, 0);
     lcd_send_string("L1:");
@@ -43,7 +45,8 @@ static void enter_manual_state(SystemState_t next_state, Color_t c1, Color_t c2)
     traffic_set(1U, c1);
     traffic_set(2U, c2);
 
-    lcd_draw_manual_screen("MODE: MANUAL    ");
+    s_manual_header = "MODE: MANUAL    ";
+    g_lcd_dirty     = 1U;
 }
 
 void fsm_manual_run(void) {
@@ -96,7 +99,8 @@ void fsm_manual_run(void) {
             traffic_set(1U, RED);
             traffic_set(2U, YELLOW);
             setTimer(TIMER_MANUAL_SAFE, SAFE_YELLOW_DURATION_MS);
-            lcd_draw_manual_screen("MANUAL SAFE...  ");
+            s_manual_header = "MANUAL SAFE...  ";
+            g_lcd_dirty     = 1U;
         }
         break;
 

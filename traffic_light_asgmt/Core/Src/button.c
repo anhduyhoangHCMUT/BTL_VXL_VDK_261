@@ -43,7 +43,7 @@ static uint8_t       s_pressed_flag[BUTTON_COUNT]      = { 0 };
 static uint8_t       s_long_pressed_flag[BUTTON_COUNT] = { 0 };
 static uint8_t       s_hold_flag[BUTTON_COUNT]         = { 0 };
 
-void button_read_task(void) {
+void button_reading(void) {
     for (uint8_t i = 0U; i < BUTTON_COUNT; i++) {
         uint8_t active = (HAL_GPIO_ReadPin(s_btn_pins[i].port, s_btn_pins[i].pin) == BUTTON_PRESSED_STATE) ? 1U : 0U;
 

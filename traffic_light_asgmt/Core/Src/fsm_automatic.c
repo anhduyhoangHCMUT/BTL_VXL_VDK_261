@@ -48,7 +48,7 @@ static void lcd_print_temp_x10(int16_t t_x10) {
     lcd_send_data((char)('0' + frac));
 }
 
-static void lcd_draw_auto_screen(void) {
+void fsm_automatic_lcd_draw(void) {
     if (s_lcd_view == LCD_VIEW_DHT20) {
         lcd_goto_XY(0, 0);
         if (g_dht20_valid) {
@@ -135,7 +135,7 @@ static void enter_auto_phase(SystemState_t next_state, Color_t c1, Color_t c2, u
     setTimer(TIMER_AUTO_1S, 1000U);
 
     update_runtime_counters();
-    lcd_draw_auto_screen();
+    g_lcd_dirty = 1U;
 }
 
 void fsm_mode_run(void) {
@@ -165,8 +165,8 @@ void fsm_mode_run(void) {
 
 static void handle_auto_common_events(void) {
     if (isButtonPressed(BTN_SET)) {
-        s_lcd_view = (s_lcd_view == LCD_VIEW_TRAFFIC) ? LCD_VIEW_DHT20 : LCD_VIEW_TRAFFIC;
-        lcd_draw_auto_screen();
+        s_lcd_view  = (s_lcd_view == LCD_VIEW_TRAFFIC) ? LCD_VIEW_DHT20 : LCD_VIEW_TRAFFIC;
+        g_lcd_dirty = 1U;
     }
 
     if (timer_flag[TIMER_AUTO_1S]) {
@@ -175,7 +175,7 @@ static void handle_auto_common_events(void) {
             s_rem_phase--;
         }
         update_runtime_counters();
-        lcd_draw_auto_screen();
+        g_lcd_dirty = 1U;
     }
 }
 
