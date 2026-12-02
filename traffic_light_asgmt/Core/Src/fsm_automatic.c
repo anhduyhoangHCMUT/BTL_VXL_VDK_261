@@ -48,7 +48,7 @@ static void lcd_print_temp_x10(int16_t t_x10) {
     lcd_send_data((char)('0' + frac));
 }
 
-static void lcd_draw_auto_screen(void) {
+void fsm_automatic_lcd_draw(void) {
     if (s_lcd_view == LCD_VIEW_DHT20) {
         lcd_goto_XY(0, 0);
         if (g_dht20_valid) {
@@ -101,19 +101,19 @@ static void update_runtime_counters(void) {
     g_time_runtime2.red = g_time_runtime2.yellow = g_time_runtime2.green = 0U;
 
     switch (status) {
-    case AUTO_GREEN1_RED2:
+    case GREEN1_RED2:
         g_time_runtime1.green = s_rem_phase;
         g_time_runtime2.red   = (uint8_t)(s_rem_phase + g_time_cfg.yellow);
         break;
-    case AUTO_YELLOW1_RED2:
+    case YELLOW1_RED2:
         g_time_runtime1.yellow = s_rem_phase;
         g_time_runtime2.red    = s_rem_phase;
         break;
-    case AUTO_RED1_GREEN2:
+    case RED1_GREEN2:
         g_time_runtime1.red   = (uint8_t)(s_rem_phase + g_time_cfg.yellow);
         g_time_runtime2.green = s_rem_phase;
         break;
-    case AUTO_RED1_YELLOW2:
+    case RED1_YELLOW2:
         g_time_runtime1.red    = s_rem_phase;
         g_time_runtime2.yellow = s_rem_phase;
         break;
@@ -135,7 +135,7 @@ static void enter_auto_phase(SystemState_t next_state, Color_t c1, Color_t c2, u
     setTimer(TIMER_AUTO_1S, 1000U);
 
     update_runtime_counters();
-    lcd_draw_auto_screen();
+    g_lcd_dirty = 1U;
 }
 
 void fsm_mode_run(void) {
@@ -150,23 +150,23 @@ void fsm_mode_run(void) {
         clearTimer(TIMER_AUTO_PHASE);
         clearTimer(TIMER_AUTO_1S);
         g_mode = MODE_MANUAL;
-        status = MAN_INIT;
+        status = INIT;
     } else if (g_mode == MODE_MANUAL) {
         clearTimer(TIMER_MANUAL_SAFE);
         g_mode = MODE_CONFIG;
-        status = TUNE_INIT;
+        status = INIT;
     } else {
         /* Cancel Tuning: discard preview, keep existing g_time_cfg */
         g_config_error = CONFIG_OK;
         g_mode         = MODE_NORMAL;
-        status         = AUTO_INIT;
+        status         = INIT;
     }
 }
 
 static void handle_auto_common_events(void) {
     if (isButtonPressed(BTN_SET)) {
-        s_lcd_view = (s_lcd_view == LCD_VIEW_TRAFFIC) ? LCD_VIEW_DHT20 : LCD_VIEW_TRAFFIC;
-        lcd_draw_auto_screen();
+        s_lcd_view  = (s_lcd_view == LCD_VIEW_TRAFFIC) ? LCD_VIEW_DHT20 : LCD_VIEW_TRAFFIC;
+        g_lcd_dirty = 1U;
     }
 
     if (timer_flag[TIMER_AUTO_1S]) {
@@ -175,7 +175,7 @@ static void handle_auto_common_events(void) {
             s_rem_phase--;
         }
         update_runtime_counters();
-        lcd_draw_auto_screen();
+        g_lcd_dirty = 1U;
     }
 }
 
@@ -185,40 +185,40 @@ void fsm_automatic_run(void) {
     }
 
     switch (status) {
-    case AUTO_INIT:
+    case INIT:
         g_config_error = CONFIG_OK;
         s_lcd_view     = LCD_VIEW_TRAFFIC;
         button_clear_all();
-        enter_auto_phase(AUTO_GREEN1_RED2, GREEN, RED, g_time_cfg.green);
+        enter_auto_phase(GREEN1_RED2, GREEN, RED, g_time_cfg.green);
         break;
 
-    case AUTO_GREEN1_RED2:
+    case GREEN1_RED2:
         if (timer_flag[TIMER_AUTO_PHASE]) {
-            enter_auto_phase(AUTO_YELLOW1_RED2, YELLOW, RED, g_time_cfg.yellow);
+            enter_auto_phase(YELLOW1_RED2, YELLOW, RED, g_time_cfg.yellow);
             break;
         }
         handle_auto_common_events();
         break;
 
-    case AUTO_YELLOW1_RED2:
+    case YELLOW1_RED2:
         if (timer_flag[TIMER_AUTO_PHASE]) {
-            enter_auto_phase(AUTO_RED1_GREEN2, RED, GREEN, g_time_cfg.green);
+            enter_auto_phase(RED1_GREEN2, RED, GREEN, g_time_cfg.green);
             break;
         }
         handle_auto_common_events();
         break;
 
-    case AUTO_RED1_GREEN2:
+    case RED1_GREEN2:
         if (timer_flag[TIMER_AUTO_PHASE]) {
-            enter_auto_phase(AUTO_RED1_YELLOW2, RED, YELLOW, g_time_cfg.yellow);
+            enter_auto_phase(RED1_YELLOW2, RED, YELLOW, g_time_cfg.yellow);
             break;
         }
         handle_auto_common_events();
         break;
 
-    case AUTO_RED1_YELLOW2:
+    case RED1_YELLOW2:
         if (timer_flag[TIMER_AUTO_PHASE]) {
-            enter_auto_phase(AUTO_GREEN1_RED2, GREEN, RED, g_time_cfg.green);
+            enter_auto_phase(GREEN1_RED2, GREEN, RED, g_time_cfg.green);
             break;
         }
         handle_auto_common_events();

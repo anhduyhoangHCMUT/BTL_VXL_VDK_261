@@ -7,7 +7,7 @@
 #include "global.h"
 
 Mode_t        g_mode         = MODE_NORMAL;
-SystemState_t status         = AUTO_INIT;
+SystemState_t status         = INIT;
 ConfigItem_t  g_config_item  = CONFIG_ITEM_RED;
 ConfigError_t g_config_error = CONFIG_OK;
 
@@ -41,3 +41,4 @@ TimeTriple_t  g_time_preview = {
 int16_t       g_temperature_x10 = 0;
 uint16_t      g_humidity_x10    = 0;
 uint8_t       g_dht20_valid     = 0;
+uint8_t       g_lcd_dirty       = 0;

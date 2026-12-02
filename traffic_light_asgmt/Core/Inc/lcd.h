@@ -11,7 +11,7 @@
 
 #include <stdint.h>
 
-#define SLAVE_ADDRESS_LCD (0x27U << 1)
+#define SLAVE_ADDRESS_LCD (0x21U << 1)
 
 void lcd_init(void);
 void lcd_send_cmd(char cmd);

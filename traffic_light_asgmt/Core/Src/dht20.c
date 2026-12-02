@@ -75,7 +75,7 @@ void dht20_init(void) {
     s_dht_state       = DHT20_STATE_TRIGGER;
 }
 
-void dht20_read_task(void) {
+void dht20_read(void) {
     if (s_dht_state == DHT20_STATE_TRIGGER) {
         uint8_t cmd[3] = { 0xACU, 0x33U, 0x00U };
         if (HAL_I2C_Master_Transmit(&hi2c1, DHT20_I2C_ADDR, cmd, 3U, 20U) == HAL_OK) {
@@ -115,4 +115,5 @@ void dht20_read_task(void) {
     g_humidity_x10    = (uint16_t)(((uint64_t)raw_humi * 1000ULL) >> 20);
     g_temperature_x10 = (int16_t)((int32_t)(((uint64_t)raw_temp * 2000ULL) >> 20) - 500);
     g_dht20_valid     = 1U;
+    g_lcd_dirty       = 1U;
 }
