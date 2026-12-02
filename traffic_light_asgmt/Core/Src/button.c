@@ -150,6 +150,13 @@ uint8_t isButtonHold(uint8_t index) {
     return 0U;
 }
 
+uint8_t isButtonDown(uint8_t index) {
+    if (index >= BUTTON_COUNT) {
+        return 0U;
+    }
+    return (s_state[index] == BTN_PRESSED || s_state[index] == BTN_HOLD) ? 1U : 0U;
+}
+
 void button_clear_all(void) {
     for (uint8_t i = 0U; i < BUTTON_COUNT; i++) {
         s_pressed_flag[i]      = 0U;

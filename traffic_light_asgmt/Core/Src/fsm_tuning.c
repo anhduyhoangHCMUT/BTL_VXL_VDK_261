@@ -12,6 +12,7 @@
 #include "lcd.h"
 
 static uint8_t s_blink_on = 0U;
+static uint8_t s_combo_reset_latched = 0U;
 
 static void validate_config_values(void) {
     g_config_error = CONFIG_OK;
@@ -74,15 +75,41 @@ void fsm_tuning_lcd_draw(void) {
 }
 
 static uint8_t adjust_value(uint8_t *v) {
-    uint8_t old = *v;
+    uint8_t old      = *v;
+    uint8_t inc_down = isButtonDown(BTN_INC);
+    uint8_t dec_down = isButtonDown(BTN_DEC);
 
-    if (isButtonLongPressed(BTN_INC)) {
-        *v = TIME_MIN_S;
-    } else if (isButtonPressed(BTN_INC) || isButtonHold(BTN_INC)) {
+    if (!inc_down && !dec_down) {
+        s_combo_reset_latched = 0U;
+    }
+
+    /* Hold BTN_2 (INC) + BTN_3 (DEC) together >= 500 ms -> reset value to 1 */
+    if (inc_down && dec_down) {
+        if (isButtonLongPressed(BTN_INC) || isButtonLongPressed(BTN_DEC) ||
+            isButtonHold(BTN_INC) || isButtonHold(BTN_DEC)) {
+            *v = TIME_MIN_S;
+            s_combo_reset_latched = 1U;
+        }
+        (void)isButtonPressed(BTN_INC);
+        (void)isButtonPressed(BTN_DEC);
+        return (*v != old) ? 1U : 0U;
+    }
+
+    /* Ignore trailing release events right after a 2-button reset */
+    if (s_combo_reset_latched) {
+        (void)isButtonPressed(BTN_INC);
+        (void)isButtonLongPressed(BTN_INC);
+        (void)isButtonHold(BTN_INC);
+        (void)isButtonPressed(BTN_DEC);
+        (void)isButtonLongPressed(BTN_DEC);
+        (void)isButtonHold(BTN_DEC);
+        return 0U;
+    }
+
+    /* Single button: short press or continuous hold increment / decrement */
+    if (isButtonPressed(BTN_INC) || isButtonLongPressed(BTN_INC) || isButtonHold(BTN_INC)) {
         *v = (*v >= TIME_MAX_S) ? TIME_MIN_S : (uint8_t)(*v + 1U);
-    } else if (isButtonLongPressed(BTN_DEC)) {
-        *v = TIME_MIN_S;
-    } else if (isButtonPressed(BTN_DEC) || isButtonHold(BTN_DEC)) {
+    } else if (isButtonPressed(BTN_DEC) || isButtonLongPressed(BTN_DEC) || isButtonHold(BTN_DEC)) {
         *v = (*v <= TIME_MIN_S) ? TIME_MAX_S : (uint8_t)(*v - 1U);
     }
 
@@ -90,9 +117,10 @@ static uint8_t adjust_value(uint8_t *v) {
 }
 
 static void save_and_exit_to_auto(void) {
-    g_time_cfg     = g_time_preview;
-    s_blink_on     = 0U;
-    g_config_error = CONFIG_OK;
+    g_time_cfg            = g_time_preview;
+    s_blink_on            = 0U;
+    s_combo_reset_latched = 0U;
+    g_config_error        = CONFIG_OK;
     button_clear_all();
     g_mode = MODE_NORMAL;
     status = INIT;
@@ -107,8 +135,9 @@ void fsm_tuning_run(void) {
     case INIT:
         g_time_preview = g_time_cfg;
         g_config_item  = CONFIG_ITEM_RED;
-        g_config_error = CONFIG_OK;
-        s_blink_on     = 0U;
+        g_config_error        = CONFIG_OK;
+        s_blink_on            = 0U;
+        s_combo_reset_latched = 0U;
         traffic_set(1U, OFF);
         traffic_set(2U, OFF);
         status = SET_RED;

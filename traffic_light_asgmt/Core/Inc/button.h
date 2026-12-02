@@ -21,6 +21,7 @@ void button_reading(void);
 uint8_t isButtonPressed(uint8_t index);
 uint8_t isButtonLongPressed(uint8_t index);
 uint8_t isButtonHold(uint8_t index);
+uint8_t isButtonDown(uint8_t index);
 void button_clear_all(void);
 
 #endif /* INC_BUTTON_H_ */
