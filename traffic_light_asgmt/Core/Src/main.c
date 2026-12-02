@@ -94,6 +94,40 @@ static void lcd_update(void) {
   }
 }
 
+/* Unlock I2C1 bus (PB8=SCL, PB9=SDA) if a slave held SDA low across MCU reset */
+static void i2c1_bus_unlock(void) {
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+
+  __HAL_RCC_GPIOB_CLK_ENABLE();
+  GPIO_InitStruct.Pin   = GPIO_PIN_8 | GPIO_PIN_9;
+  GPIO_InitStruct.Mode  = GPIO_MODE_OUTPUT_OD;
+  GPIO_InitStruct.Pull  = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8 | GPIO_PIN_9, GPIO_PIN_SET);
+  HAL_Delay(1);
+
+  /* Clock out up to 9 SCL pulses if SDA is stuck low */
+  for (uint8_t i = 0U; i < 9U; i++) {
+    if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_9) == GPIO_PIN_SET) {
+      break;
+    }
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_RESET);
+    HAL_Delay(1);
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_SET);
+    HAL_Delay(1);
+  }
+
+  /* Generate STOP condition (SDA low -> high while SCL is high) */
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_9, GPIO_PIN_RESET);
+  HAL_Delay(1);
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_SET);
+  HAL_Delay(1);
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_9, GPIO_PIN_SET);
+  HAL_Delay(1);
+}
+
 /* One-shot task (Period = 0): runs once 1.5 s after startup to start FSMs */
 static void startup_complete_task(void) {
   HAL_GPIO_WritePin(LED_PA5_GPIO_Port, LED_PA5_Pin, GPIO_PIN_SET);
@@ -207,7 +241,7 @@ void SystemClock_Config(void) {
 static void MX_I2C1_Init(void) {
 
   /* USER CODE BEGIN I2C1_Init 0 */
-
+  i2c1_bus_unlock();
   /* USER CODE END I2C1_Init 0 */
 
   /* USER CODE BEGIN I2C1_Init 1 */
