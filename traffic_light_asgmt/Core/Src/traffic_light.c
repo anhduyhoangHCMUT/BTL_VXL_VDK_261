@@ -42,9 +42,13 @@ static void write_signals(GPIO_TypeDef *port_a, uint16_t pin_a,
 }
 
 void traffic_set(uint8_t road, Color_t color) {
+    /* Hardware signal mapping verified on XNUCLEO-F103RB:
+     *   Road 1: A=PB5 (TL1_B), B=PB3 (TL1_A)
+     *   Road 2: A=PB10 (TL2_B), B=PB4 (TL2_A)
+     */
     if (road == 1U) {
-        write_signals(TL1_A_GPIO_Port, TL1_A_Pin, TL1_B_GPIO_Port, TL1_B_Pin, color);
+        write_signals(TL1_B_GPIO_Port, TL1_B_Pin, TL1_A_GPIO_Port, TL1_A_Pin, color);
     } else if (road == 2U) {
-        write_signals(TL2_A_GPIO_Port, TL2_A_Pin, TL2_B_GPIO_Port, TL2_B_Pin, color);
+        write_signals(TL2_B_GPIO_Port, TL2_B_Pin, TL2_A_GPIO_Port, TL2_A_Pin, color);
     }
 }
