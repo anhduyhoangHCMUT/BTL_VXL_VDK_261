@@ -14,7 +14,7 @@
 
 extern I2C_HandleTypeDef hi2c1;
 
-#define LCD_I2C_TIMEOUT_MS 50U
+#define LCD_I2C_TIMEOUT_MS 100U
 #define LCD_ADDR_GROVE     (0x3EU << 1)
 
 typedef enum {
@@ -24,13 +24,6 @@ typedef enum {
 
 static uint16_t   s_lcd_addr  = SLAVE_ADDRESS_LCD;
 static LcdProto_t s_lcd_proto = LCD_PROTO_PCF8574;
-
-static void lcd_send_nibble(uint8_t nibble_hi) {
-    uint8_t data_t[2];
-    data_t[0] = (uint8_t)(nibble_hi & 0xF0U) | 0x0CU; /* en=1, rs=0, bl=1 */
-    data_t[1] = (uint8_t)(nibble_hi & 0xF0U) | 0x08U; /* en=0, rs=0, bl=1 */
-    HAL_I2C_Master_Transmit(&hi2c1, s_lcd_addr, data_t, 2U, LCD_I2C_TIMEOUT_MS);
-}
 
 static uint8_t lcd_detect_address(void) {
     static const uint8_t pcf_candidates[] = {
@@ -96,49 +89,41 @@ void lcd_send_data(char data) {
 }
 
 void lcd_init(void) {
-    /* Wait for LCD power-on (>40 ms) and detect I2C LCD controller */
     HAL_Delay(50);
     uint8_t found = lcd_detect_address();
     HAL_GPIO_WritePin(LED_PC9_GPIO_Port, LED_PC9_Pin, found ? GPIO_PIN_SET : GPIO_PIN_RESET);
 
     if (s_lcd_proto == LCD_PROTO_GROVE_3E) {
         lcd_send_cmd(0x38); /* 8-bit, 2 lines, 5x8 font */
-        HAL_Delay(5);
+        HAL_Delay(50);
         lcd_send_cmd(0x38);
-        HAL_Delay(5);
+        HAL_Delay(50);
         lcd_send_cmd(0x0C); /* display on, cursor off */
-        HAL_Delay(5);
+        HAL_Delay(50);
         lcd_send_cmd(0x01); /* clear display */
-        HAL_Delay(5);
-        lcd_send_cmd(0x06); /* entry mode: increment cursor */
-        HAL_Delay(5);
+        HAL_Delay(50);
+        lcd_send_cmd(0x06); /* entry mode */
+        HAL_Delay(50);
         lcd_send_cmd(0x80);
-        HAL_Delay(2);
         return;
     }
 
-    /* Strict HD44780 4-bit initialization sequence (datasheet Fig. 24) */
-    lcd_send_nibble(0x30U);
-    HAL_Delay(5);
-    lcd_send_nibble(0x30U);
-    HAL_Delay(2);
-    lcd_send_nibble(0x30U);
-    HAL_Delay(2);
-    lcd_send_nibble(0x20U); /* Switch to 4-bit mode */
-    HAL_Delay(2);
-
+    /* Proven 4-bit initialization sequence with 50 ms timings */
+    lcd_send_cmd(0x33); /* set 4-bit interface */
+    HAL_Delay(50);
+    lcd_send_cmd(0x32);
+    HAL_Delay(50);
     lcd_send_cmd(0x28); /* 4-bit, 2 lines, 5x8 font */
-    HAL_Delay(5);
-    lcd_send_cmd(0x08); /* display off */
-    HAL_Delay(5);
+    HAL_Delay(50);
     lcd_send_cmd(0x01); /* clear display */
-    HAL_Delay(5);
-    lcd_send_cmd(0x06); /* entry mode: increment cursor */
-    HAL_Delay(5);
-    lcd_send_cmd(0x0C); /* display on, cursor off */
-    HAL_Delay(5);
-    lcd_send_cmd(0x80); /* DDRAM address 0 */
-    HAL_Delay(2);
+    HAL_Delay(50);
+    lcd_send_cmd(0x06); /* set entry mode */
+    HAL_Delay(50);
+    lcd_send_cmd(0x0C); /* set display to on */
+    HAL_Delay(50);
+    lcd_send_cmd(0x02); /* return home */
+    HAL_Delay(50);
+    lcd_send_cmd(0x80);
 }
 
 void lcd_send_string(const char *str) {
