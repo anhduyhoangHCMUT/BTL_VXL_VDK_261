@@ -7,7 +7,7 @@
 #include "global.h"
 
 Mode_t        g_mode         = MODE_NORMAL;
-SystemState_t status         = AUTO_INIT;
+SystemState_t status         = INIT;
 ConfigItem_t  g_config_item  = CONFIG_ITEM_RED;
 ConfigError_t g_config_error = CONFIG_OK;
 

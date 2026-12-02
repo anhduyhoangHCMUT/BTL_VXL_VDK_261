@@ -55,45 +55,45 @@ void fsm_manual_run(void) {
     }
 
     switch (status) {
-    case MAN_INIT:
+    case INIT:
         /* Inherit the exact active phase from Automatic mode (including Yellow) */
         if (g_color_dir1 == GREEN && g_color_dir2 == RED) {
-            enter_manual_state(MAN_GREEN1_RED2, GREEN, RED);
+            enter_manual_state(GREEN1_RED2, GREEN, RED);
         } else if (g_color_dir1 == YELLOW && g_color_dir2 == RED) {
-            enter_manual_state(MAN_YELLOW1_RED2, YELLOW, RED);
+            enter_manual_state(YELLOW1_RED2, YELLOW, RED);
         } else if (g_color_dir1 == RED && g_color_dir2 == GREEN) {
-            enter_manual_state(MAN_RED1_GREEN2, RED, GREEN);
+            enter_manual_state(RED1_GREEN2, RED, GREEN);
         } else if (g_color_dir1 == RED && g_color_dir2 == YELLOW) {
-            enter_manual_state(MAN_RED1_YELLOW2, RED, YELLOW);
+            enter_manual_state(RED1_YELLOW2, RED, YELLOW);
         } else {
-            enter_manual_state(MAN_GREEN1_RED2, GREEN, RED);
+            enter_manual_state(GREEN1_RED2, GREEN, RED);
         }
         break;
 
-    case MAN_GREEN1_RED2:
+    case GREEN1_RED2:
         if (isButtonPressed(BTN_INC)) {
-            enter_manual_state(MAN_YELLOW1_RED2, YELLOW, RED);
+            enter_manual_state(YELLOW1_RED2, YELLOW, RED);
         } else if (isButtonPressed(BTN_DEC)) {
-            enter_manual_state(MAN_RED1_YELLOW2, RED, YELLOW);
+            enter_manual_state(RED1_YELLOW2, RED, YELLOW);
         }
         break;
 
-    case MAN_YELLOW1_RED2:
+    case YELLOW1_RED2:
         if (isButtonPressed(BTN_INC)) {
-            enter_manual_state(MAN_RED1_GREEN2, RED, GREEN);
+            enter_manual_state(RED1_GREEN2, RED, GREEN);
         } else if (isButtonPressed(BTN_DEC) || isButtonPressed(BTN_SET)) {
-            enter_manual_state(MAN_GREEN1_RED2, GREEN, RED);
+            enter_manual_state(GREEN1_RED2, GREEN, RED);
         }
         break;
 
-    case MAN_RED1_GREEN2:
+    case RED1_GREEN2:
         if (isButtonPressed(BTN_INC)) {
-            enter_manual_state(MAN_RED1_YELLOW2, RED, YELLOW);
+            enter_manual_state(RED1_YELLOW2, RED, YELLOW);
         } else if (isButtonPressed(BTN_DEC)) {
-            enter_manual_state(MAN_YELLOW1_RED2, YELLOW, RED);
+            enter_manual_state(YELLOW1_RED2, YELLOW, RED);
         } else if (isButtonPressed(BTN_SET)) {
             /* Safe transition: go through Yellow on Road 2 before Road 1 Green */
-            status       = MAN_SAFE_TRANSITION;
+            status       = SAFE_TRANSITION;
             g_color_dir1 = RED;
             g_color_dir2 = YELLOW;
             traffic_set(1U, RED);
@@ -104,17 +104,17 @@ void fsm_manual_run(void) {
         }
         break;
 
-    case MAN_RED1_YELLOW2:
+    case RED1_YELLOW2:
         if (isButtonPressed(BTN_INC) || isButtonPressed(BTN_SET)) {
-            enter_manual_state(MAN_GREEN1_RED2, GREEN, RED);
+            enter_manual_state(GREEN1_RED2, GREEN, RED);
         } else if (isButtonPressed(BTN_DEC)) {
-            enter_manual_state(MAN_RED1_GREEN2, RED, GREEN);
+            enter_manual_state(RED1_GREEN2, RED, GREEN);
         }
         break;
 
-    case MAN_SAFE_TRANSITION:
+    case SAFE_TRANSITION:
         if (timer_flag[TIMER_MANUAL_SAFE]) {
-            enter_manual_state(MAN_GREEN1_RED2, GREEN, RED);
+            enter_manual_state(GREEN1_RED2, GREEN, RED);
         }
         break;
 

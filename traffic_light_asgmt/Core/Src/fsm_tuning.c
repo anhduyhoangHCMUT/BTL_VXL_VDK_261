@@ -26,7 +26,7 @@ static void validate_config_values(void) {
 }
 
 void fsm_tuning_lcd_draw(void) {
-    if (status == TUNE_ERROR) {
+    if (status == INVALID) {
         lcd_goto_XY(0, 0);
         lcd_send_string("CONFIG ERR      ");
         lcd_goto_XY(1, 0);
@@ -95,7 +95,7 @@ static void save_and_exit_to_auto(void) {
     g_config_error = CONFIG_OK;
     button_clear_all();
     g_mode = MODE_NORMAL;
-    status = AUTO_INIT;
+    status = INIT;
 }
 
 void fsm_tuning_run(void) {
@@ -104,40 +104,40 @@ void fsm_tuning_run(void) {
     }
 
     switch (status) {
-    case TUNE_INIT:
+    case INIT:
         g_time_preview = g_time_cfg;
         g_config_item  = CONFIG_ITEM_RED;
         g_config_error = CONFIG_OK;
         s_blink_on     = 0U;
         traffic_set(1U, OFF);
         traffic_set(2U, OFF);
-        status = TUNE_RED;
+        status = SET_RED;
         g_lcd_dirty = 1U;
         break;
 
-    case TUNE_RED:
+    case SET_RED:
         if (adjust_value(&g_time_preview.red)) {
             g_lcd_dirty = 1U;
         }
         if (isButtonPressed(BTN_SET)) {
             g_config_item = CONFIG_ITEM_YELLOW;
-            status        = TUNE_YELLOW;
+            status        = SET_YELLOW;
             g_lcd_dirty = 1U;
         }
         break;
 
-    case TUNE_YELLOW:
+    case SET_YELLOW:
         if (adjust_value(&g_time_preview.yellow)) {
             g_lcd_dirty = 1U;
         }
         if (isButtonPressed(BTN_SET)) {
             g_config_item = CONFIG_ITEM_GREEN;
-            status        = TUNE_GREEN;
+            status        = SET_GREEN;
             g_lcd_dirty = 1U;
         }
         break;
 
-    case TUNE_GREEN:
+    case SET_GREEN:
         if (adjust_value(&g_time_preview.green)) {
             g_lcd_dirty = 1U;
         }
@@ -146,18 +146,18 @@ void fsm_tuning_run(void) {
             if (g_config_error == CONFIG_OK) {
                 save_and_exit_to_auto();
             } else {
-                status = TUNE_ERROR;
+                status = INVALID;
                 g_lcd_dirty = 1U;
             }
         }
         break;
 
-    case TUNE_ERROR:
+    case INVALID:
         if (isButtonPressed(BTN_SET)) {
             g_time_preview = g_time_cfg;
             g_config_item  = CONFIG_ITEM_RED;
             g_config_error = CONFIG_OK;
-            status         = TUNE_RED;
+            status         = SET_RED;
             g_lcd_dirty = 1U;
         }
         break;
@@ -180,9 +180,9 @@ void fsm_tuning_blink(void) {
     }
 
     Color_t c = RED;
-    if (status == TUNE_YELLOW) {
+    if (status == SET_YELLOW) {
         c = YELLOW;
-    } else if (status == TUNE_GREEN) {
+    } else if (status == SET_GREEN) {
         c = GREEN;
     }
 

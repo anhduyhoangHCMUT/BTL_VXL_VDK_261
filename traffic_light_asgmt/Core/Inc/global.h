@@ -37,27 +37,20 @@ typedef enum {
 } ConfigError_t;
 
 typedef enum {
-    /* Automatic mode states */
-    AUTO_INIT = 0,
-    AUTO_GREEN1_RED2,
-    AUTO_YELLOW1_RED2,
-    AUTO_RED1_GREEN2,
-    AUTO_RED1_YELLOW2,
+    INIT = 0,
 
-    /* Manual mode states */
-    MAN_INIT,
-    MAN_GREEN1_RED2,
-    MAN_YELLOW1_RED2,
-    MAN_RED1_GREEN2,
-    MAN_RED1_YELLOW2,
-    MAN_SAFE_TRANSITION,
+    /* Traffic light phase states (shared by MODE_NORMAL and MODE_MANUAL) */
+    GREEN1_RED2,
+    YELLOW1_RED2,
+    RED1_GREEN2,
+    RED1_YELLOW2,
+    SAFE_TRANSITION,
 
-    /* Tuning / Config mode states */
-    TUNE_INIT,
-    TUNE_RED,
-    TUNE_YELLOW,
-    TUNE_GREEN,
-    TUNE_ERROR
+    /* Tuning / Config states (used in MODE_CONFIG) */
+    SET_RED,
+    SET_YELLOW,
+    SET_GREEN,
+    INVALID
 } SystemState_t;
 
 typedef struct {
