@@ -16,6 +16,7 @@
 #define BTN_SET       3U
 #define BUTTON_COUNT  4U
 
+void button_init(void);
 void button_reading(void);
 uint8_t isButtonPressed(uint8_t index);
 uint8_t isButtonLongPressed(uint8_t index);

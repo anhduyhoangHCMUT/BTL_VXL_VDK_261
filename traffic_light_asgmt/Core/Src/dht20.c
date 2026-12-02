@@ -115,4 +115,5 @@ void dht20_read(void) {
     g_humidity_x10    = (uint16_t)(((uint64_t)raw_humi * 1000ULL) >> 20);
     g_temperature_x10 = (int16_t)((int32_t)(((uint64_t)raw_temp * 2000ULL) >> 20) - 500);
     g_dht20_valid     = 1U;
+    g_lcd_dirty       = 1U;
 }

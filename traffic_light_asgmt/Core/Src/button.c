@@ -10,8 +10,6 @@
 #include "button.h"
 #include "main.h"
 
-#define BUTTON_PRESSED_STATE  GPIO_PIN_RESET
-
 #define DEBOUNCE_SAMPLES      3U    /* 3 x 10 ms = 30 ms */
 #define LONG_PRESS_TICKS      50U   /* 50 x 10 ms = 500 ms */
 #define HOLD_REPEAT_TICKS     20U   /* 20 x 10 ms = 200 ms */
@@ -35,6 +33,7 @@ static const ButtonPin_t s_btn_pins[BUTTON_COUNT] = {
     { BTN_4_GPIO_Port, BTN_4_Pin }  /* D10 (PB6) */
 };
 
+static GPIO_PinState s_idle_state[BUTTON_COUNT]        = { GPIO_PIN_SET, GPIO_PIN_SET, GPIO_PIN_SET, GPIO_PIN_SET };
 static ButtonState_t s_state[BUTTON_COUNT]             = { BTN_RELEASED };
 static uint8_t       s_cnt_debounce[BUTTON_COUNT]      = { 0 };
 static uint16_t      s_cnt_hold[BUTTON_COUNT]          = { 0 };
@@ -43,9 +42,22 @@ static uint8_t       s_pressed_flag[BUTTON_COUNT]      = { 0 };
 static uint8_t       s_long_pressed_flag[BUTTON_COUNT] = { 0 };
 static uint8_t       s_hold_flag[BUTTON_COUNT]         = { 0 };
 
+void button_init(void) {
+    /* Capture each button's unpressed logic level (supports both active-LOW & active-HIGH modules) */
+    for (uint8_t i = 0U; i < BUTTON_COUNT; i++) {
+        s_idle_state[i]        = HAL_GPIO_ReadPin(s_btn_pins[i].port, s_btn_pins[i].pin);
+        s_state[i]             = BTN_RELEASED;
+        s_cnt_debounce[i]      = 0U;
+        s_cnt_hold[i]          = 0U;
+        s_pressed_flag[i]      = 0U;
+        s_long_pressed_flag[i] = 0U;
+        s_hold_flag[i]         = 0U;
+    }
+}
+
 void button_reading(void) {
     for (uint8_t i = 0U; i < BUTTON_COUNT; i++) {
-        uint8_t active = (HAL_GPIO_ReadPin(s_btn_pins[i].port, s_btn_pins[i].pin) == BUTTON_PRESSED_STATE) ? 1U : 0U;
+        uint8_t active = (HAL_GPIO_ReadPin(s_btn_pins[i].port, s_btn_pins[i].pin) != s_idle_state[i]) ? 1U : 0U;
 
         switch (s_state[i]) {
         case BTN_RELEASED:

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="620" viewBox="0 0 1100 620">
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; }
+    </style>
+  </defs>
+  <rect width="1100" height="620" fill="#FFFFFF"/>
+
+  <text x="550" y="38" text-anchor="middle" style="font-size:19px;font-weight:700;fill:#1A237E">Hình 2.1: Máy trạng thái chuyển đổi giữa các chế độ</text>
+
+  <!-- Initial dot -> AUTOMATIC -->
+  <circle cx="65" cy="215" r="13" fill="#263238"/>
+  <line x1="78" y1="215" x2="218" y2="215" stroke="#263238" stroke-width="2.5"/>
+  <polygon points="222.0,215.0 212.7,218.7 212.7,211.3" fill="#263238"/>
+  <rect x="75.0" y="159.0" width="140" height="38" rx="7" ry="7" fill="#ECEFF1" stroke="#90A4AE" stroke-width="1.2"/>
+  <text x="145" y="174" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#263238">Reset / Power-On</text>
+  <text x="145" y="190" text-anchor="middle" style="font-size:10px;fill:#455A64">Timeout 1.5 s (One-shot)</text>
+
+  <!-- 3 Major Mode Circles -->
+  
+  <circle cx="310" cy="215" r="86" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.8"/>
+  <text x="310" y="209" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#1B5E20">AUTOMATIC</text>
+  <text x="310" y="231" text-anchor="middle" style="font-size:11.5px;fill:#37474F">(Chế độ Tự động)</text>
+  
+  <circle cx="790" cy="215" r="86" fill="#FFF8E1" stroke="#F57F17" stroke-width="2.8"/>
+  <text x="790" y="209" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#E65100">MANUAL</text>
+  <text x="790" y="231" text-anchor="middle" style="font-size:11.5px;fill:#37474F">(Chế độ Bằng tay)</text>
+  
+  <circle cx="550" cy="485" r="86" fill="#E3F2FD" stroke="#1565C0" stroke-width="2.8"/>
+  <text x="550" y="479" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#0D47A1">TUNING</text>
+  <text x="550" y="501" text-anchor="middle" style="font-size:11.5px;fill:#37474F">(Chỉnh thời gian)</text>
+
+  <!-- Self-loop AUTOMATIC -->
+  <path d="M 272 138 C 250 72, 370 72, 348 138" fill="none" stroke="#2E7D32" stroke-width="2"/>
+  <polygon points="348.0,138.0 348.0,129.0 354.2,131.5" fill="#2E7D32"/>
+  <rect x="202.5" y="56.0" width="215" height="36" rx="7" ry="7" fill="#F1F8E9" stroke="#81C784" stroke-width="1.2"/>
+  <text x="310" y="70" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#1B5E20">Timeout T_green / T_yellow</text>
+  <text x="310" y="86" text-anchor="middle" style="font-size:10px;fill:#455A64">Nhấn BTN_4 (đổi trang LCD)</text>
+
+  <!-- Self-loop MANUAL -->
+  <path d="M 752 138 C 730 72, 850 72, 828 138" fill="none" stroke="#E65100" stroke-width="2"/>
+  <polygon points="828.0,138.0 828.0,129.0 834.2,131.5" fill="#E65100"/>
+  <rect x="672.5" y="56.0" width="235" height="36" rx="7" ry="7" fill="#FFF8E1" stroke="#FFB74D" stroke-width="1.2"/>
+  <text x="790" y="70" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#E65100">Nhấn BTN_2 / BTN_3 (đổi pha)</text>
+  <text x="790" y="86" text-anchor="middle" style="font-size:10px;fill:#455A64">Nhấn BTN_4 (reset an toàn 2 s)</text>
+
+  <!-- Self-loop TUNING -->
+  <path d="M 512 562 C 490 612, 610 612, 588 562" fill="none" stroke="#1565C0" stroke-width="2"/>
+  <polygon points="588.0,562.0 594.4,568.3 588.3,571.0" fill="#1565C0"/>
+  <rect x="665.0" y="546.0" width="320" height="38" rx="7" ry="7" fill="#E3F2FD" stroke="#64B5F6" stroke-width="1.2"/>
+  <text x="825" y="561" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#0D47A1">Nhấn / Nhấn giữ BTN_2, BTN_3 (+/-1 s)</text>
+  <text x="825" y="577" text-anchor="middle" style="font-size:10px;fill:#455A64">Nhấn BTN_4 (chọn R/Y/G hoặc báo lỗi khi R != Y+G)</text>
+
+  <!-- AUTOMATIC -> MANUAL -->
+  <path d="M 396 215 L 700 215" fill="none" stroke="#2E7D32" stroke-width="2.6"/>
+  <polygon points="704.0,215.0 694.7,218.7 694.7,211.3" fill="#2E7D32"/>
+  <rect x="465.0" y="166.0" width="170" height="36" rx="7" ry="7" fill="#F1F8E9" stroke="#81C784" stroke-width="1.2"/>
+  <text x="550" y="180" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#1B5E20">Nhấn BTN_1 (MODE)</text>
+  <text x="550" y="196" text-anchor="middle" style="font-size:10px;fill:#455A64">Giữ nguyên pha hiện tại</text>
+
+  <!-- MANUAL -> TUNING -->
+  <path d="M 750 292 Q 710 398, 634 456" fill="none" stroke="#E65100" stroke-width="2.6"/>
+  <polygon points="632.0,458.0 637.3,449.5 641.7,455.5" fill="#E65100"/>
+  <rect x="730.0" y="367.0" width="190" height="36" rx="7" ry="7" fill="#FFF8E1" stroke="#FFB74D" stroke-width="1.2"/>
+  <text x="825" y="381" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#E65100">Nhấn BTN_1 (MODE)</text>
+  <text x="825" y="397" text-anchor="middle" style="font-size:10px;fill:#455A64">Nạp bản nháp thời gian</text>
+
+  <!-- TUNING -> AUTOMATIC (Save OK) -->
+  <path d="M 480 434 Q 425 368, 372 284" fill="none" stroke="#2E7D32" stroke-width="2.6"/>
+  <polygon points="370.0,281.0 378.2,286.8 371.9,290.8" fill="#2E7D32"/>
+  <rect x="417.5" y="322.0" width="195" height="36" rx="7" ry="7" fill="#E8F5E9" stroke="#81C784" stroke-width="1.2"/>
+  <text x="515" y="336" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#1B5E20">Nhấn BTN_4 ở GREEN (Hợp lệ)</text>
+  <text x="515" y="352" text-anchor="middle" style="font-size:10px;fill:#455A64">Lưu g_time_cfg mới</text>
+
+  <!-- TUNING -> AUTOMATIC (Cancel BTN_1) -->
+  <path d="M 464 485 Q 290 475, 290 304" fill="none" stroke="#1565C0" stroke-width="2.4" stroke-dasharray="7,5"/>
+  <polygon points="290.0,301.0 293.7,310.3 286.3,310.3" fill="#1565C0"/>
+  <rect x="120.0" y="417.0" width="190" height="36" rx="7" ry="7" fill="#E3F2FD" stroke="#64B5F6" stroke-width="1.2"/>
+  <text x="215" y="431" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#0D47A1">Nhấn BTN_1 (Hủy)</text>
+  <text x="215" y="447" text-anchor="middle" style="font-size:10px;fill:#455A64">Giữ nguyên g_time_cfg cũ</text>
+</svg>
