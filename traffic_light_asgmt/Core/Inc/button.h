@@ -16,7 +16,12 @@
 #define BTN_SET       3U
 #define BUTTON_COUNT  4U
 
+<<<<<<< Updated upstream
 void button_read_task(void);
+=======
+void button_init(void);
+void button_reading(void);
+>>>>>>> Stashed changes
 uint8_t isButtonPressed(uint8_t index);
 uint8_t isButtonLongPressed(uint8_t index);
 uint8_t isButtonHold(uint8_t index);

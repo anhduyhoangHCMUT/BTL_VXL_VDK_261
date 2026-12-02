@@ -1,7 +1,8 @@
 /*
  * lcd.c
  *
- * I2C 16x2 LCD driver (PCF8574 4-bit mode).
+ * I2C 16x2 LCD driver (PCF8574 4-bit mode) with auto-address detection (0x27 / 0x3F)
+ * and automatic I2C1 bus recovery on error/busy.
  */
 
 #include "lcd.h"
@@ -10,37 +11,59 @@
 
 extern I2C_HandleTypeDef hi2c1;
 
-#define LCD_I2C_TIMEOUT_MS 15U
+#define LCD_I2C_TIMEOUT_MS  20U
+#define LCD_ADDR_ALT        (0x3FU << 1)
+
+static uint16_t s_lcd_addr = SLAVE_ADDRESS_LCD;
+
+static void lcd_i2c_recover(void) {
+    HAL_I2C_DeInit(&hi2c1);
+    HAL_I2C_Init(&hi2c1);
+}
+
+static void lcd_i2c_write4(uint8_t *data_t) {
+    if (HAL_I2C_Master_Transmit(&hi2c1, s_lcd_addr, data_t, 4U, LCD_I2C_TIMEOUT_MS) != HAL_OK) {
+        lcd_i2c_recover();
+        HAL_I2C_Master_Transmit(&hi2c1, s_lcd_addr, data_t, 4U, LCD_I2C_TIMEOUT_MS);
+    }
+}
 
 void lcd_send_cmd(char cmd) {
-    char data_u = (cmd & 0xF0);
-    char data_l = ((cmd << 4) & 0xF0);
+    uint8_t data_u = (uint8_t)(cmd & 0xF0);
+    uint8_t data_l = (uint8_t)((cmd << 4) & 0xF0);
     uint8_t data_t[4];
 
-    data_t[0] = (uint8_t)(data_u | 0x0C); /* en=1, rs=0 */
-    data_t[1] = (uint8_t)(data_u | 0x08); /* en=0, rs=0 */
-    data_t[2] = (uint8_t)(data_l | 0x0C); /* en=1, rs=0 */
-    data_t[3] = (uint8_t)(data_l | 0x08); /* en=0, rs=0 */
+    data_t[0] = data_u | 0x0CU; /* en=1, rs=0, bl=1 */
+    data_t[1] = data_u | 0x08U; /* en=0, rs=0, bl=1 */
+    data_t[2] = data_l | 0x0CU; /* en=1, rs=0, bl=1 */
+    data_t[3] = data_l | 0x08U; /* en=0, rs=0, bl=1 */
 
-    HAL_I2C_Master_Transmit(&hi2c1, SLAVE_ADDRESS_LCD, data_t, 4, LCD_I2C_TIMEOUT_MS);
+    lcd_i2c_write4(data_t);
 }
 
 void lcd_send_data(char data) {
-    char data_u = (data & 0xF0);
-    char data_l = ((data << 4) & 0xF0);
+    uint8_t data_u = (uint8_t)(data & 0xF0);
+    uint8_t data_l = (uint8_t)((data << 4) & 0xF0);
     uint8_t data_t[4];
 
-    data_t[0] = (uint8_t)(data_u | 0x0D); /* en=1, rs=1 */
-    data_t[1] = (uint8_t)(data_u | 0x09); /* en=0, rs=1 */
-    data_t[2] = (uint8_t)(data_l | 0x0D); /* en=1, rs=1 */
-    data_t[3] = (uint8_t)(data_l | 0x09); /* en=0, rs=1 */
+    data_t[0] = data_u | 0x0DU; /* en=1, rs=1, bl=1 */
+    data_t[1] = data_u | 0x09U; /* en=0, rs=1, bl=1 */
+    data_t[2] = data_l | 0x0DU; /* en=1, rs=1, bl=1 */
+    data_t[3] = data_l | 0x09U; /* en=0, rs=1, bl=1 */
 
-    HAL_I2C_Master_Transmit(&hi2c1, SLAVE_ADDRESS_LCD, data_t, 4, LCD_I2C_TIMEOUT_MS);
+    lcd_i2c_write4(data_t);
 }
 
 void lcd_init(void) {
     /* Initialization runs once before scheduler loop */
     HAL_Delay(50);
+
+    if (HAL_I2C_IsDeviceReady(&hi2c1, SLAVE_ADDRESS_LCD, 2U, 20U) == HAL_OK) {
+        s_lcd_addr = SLAVE_ADDRESS_LCD;
+    } else if (HAL_I2C_IsDeviceReady(&hi2c1, LCD_ADDR_ALT, 2U, 20U) == HAL_OK) {
+        s_lcd_addr = LCD_ADDR_ALT;
+    }
+
     lcd_send_cmd(0x33); /* 4-bit interface init */
     HAL_Delay(5);
     lcd_send_cmd(0x32);
@@ -59,8 +82,10 @@ void lcd_init(void) {
 }
 
 void lcd_send_string(const char *str) {
-    if (str == NULL) return;
-    while (*str) {
+    if (str == NULL) {
+        return;
+    }
+    while (*str != '\0') {
         lcd_send_data(*str++);
     }
 }

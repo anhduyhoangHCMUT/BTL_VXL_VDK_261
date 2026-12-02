@@ -68,6 +68,7 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+<<<<<<< Updated upstream
 /* One-shot task (Period = 0): runs once 1.5 s after startup to start FSMs */
 static void startup_complete_task(void) {
   HAL_GPIO_WritePin(LED_PA5_GPIO_Port, LED_PA5_Pin, GPIO_PIN_SET);
@@ -76,6 +77,41 @@ static void startup_complete_task(void) {
   SCH_Add_Task(fsm_manual_run,    2,  5); /* 50 ms: Manual FSM         */
   SCH_Add_Task(fsm_tuning_run,    3,  5); /* 50 ms: Tuning FSM         */
   SCH_Add_Task(fsm_tuning_blink,  4, 50); /* 500 ms: Config 2 Hz blink */
+=======
+static void fsm_run(void) {
+  fsm_mode_run();
+  fsm_automatic_run();
+  fsm_manual_run();
+  fsm_tuning_run();
+}
+
+static void lcd_update(void) {
+  static uint8_t refresh_div = 0U;
+
+  refresh_div++;
+  if (!g_lcd_dirty && refresh_div < 5U) {
+    return;
+  }
+  refresh_div = 0U;
+  g_lcd_dirty = 0U;
+
+  if (g_mode == MODE_NORMAL) {
+    fsm_automatic_lcd_draw();
+  } else if (g_mode == MODE_MANUAL) {
+    fsm_manual_lcd_draw();
+  } else {
+    fsm_tuning_lcd_draw();
+  }
+}
+
+/* One-shot task (Period = 0): runs once 1.5 s after startup to start FSMs */
+static void startup_complete_task(void) {
+  HAL_GPIO_WritePin(LED_PA5_GPIO_Port, LED_PA5_Pin, GPIO_PIN_SET);
+  button_clear_all();
+  SCH_Add_Task(fsm_run,          0,  5); /* 50 ms: Mode + Auto/Manual/Tuning FSM */
+  SCH_Add_Task(lcd_update,       2, 10); /* 100 ms: Refresh LCD on dirty flag    */
+  SCH_Add_Task(fsm_tuning_blink, 4, 50); /* 500 ms: Config 1 Hz blink            */
+>>>>>>> Stashed changes
 }
 /* USER CODE END 0 */
 
@@ -110,10 +146,10 @@ int main(void) {
   MX_I2C1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-  HAL_TIM_Base_Start_IT(&htim2);
   SCH_Init();
   lcd_init();
   dht20_init();
+  button_init();
 
   /* Startup splash screen (replaced after 1.5 s by one-shot task) */
   lcd_goto_XY(0, 0);
@@ -126,6 +162,9 @@ int main(void) {
   SCH_Add_Task(timerRun,               0,   1); /* 10 ms: software timers        */
   SCH_Add_Task(dht20_read_task,       10, 100); /* 1000 ms: DHT20 2-step read    */
   SCH_Add_Task(startup_complete_task, 150,  0); /* One-shot (1.5 s): launch FSMs */
+
+  /* Start 10 ms scheduler tick AFTER all init and task registration */
+  HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END 2 */
 
   /* Infinite loop */
